@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>SysGlance</AssemblyName>
+    <Version>0.1.0</Version>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SysGlance.Core/SysGlance.Core.csproj" />
+    <None Include="../../LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CopyRuntimeNotices" AfterTargets="Publish" Condition="'$(SelfContained)' == 'true' and '$(RuntimeIdentifier)' == 'win-x64'">
+    <ItemGroup>
+      <_CoreRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+      <_DesktopRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.WindowsDesktop.App'" />
+    </ItemGroup>
+    <Error Condition="'@(_CoreRuntimePack)' == '' or '@(_DesktopRuntimePack)' == '' or '@(ResolvedAppHostPack)' == ''"
+           Text="The runtime and app host packs are required to include their notices." />
+    <Copy SourceFiles="@(_CoreRuntimePack->'%(PackageDirectory)/LICENSE.TXT');@(_CoreRuntimePack->'%(PackageDirectory)/THIRD-PARTY-NOTICES.TXT')"
+          DestinationFolder="$(PublishDir)/notices/dotnet-runtime" />
+    <Copy SourceFiles="@(_DesktopRuntimePack->'%(PackageDirectory)/LICENSE')"
+          DestinationFolder="$(PublishDir)/notices/windows-desktop" />
+    <Copy SourceFiles="@(ResolvedAppHostPack->'%(PackageDirectory)/LICENSE.TXT');@(ResolvedAppHostPack->'%(PackageDirectory)/THIRD-PARTY-NOTICES.TXT')"
+          DestinationFolder="$(PublishDir)/notices/dotnet-host" />
+    <ZipDirectory Condition="'$(PortableZipPath)' != ''" SourceDirectory="$(PublishDir)" DestinationFile="$(PortableZipPath)" Overwrite="true" />
+  </Target>
+</Project>
