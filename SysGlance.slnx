@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/SysGlance.Core/SysGlance.Core.csproj" />
+  <Project Path="src/SysGlance.App/SysGlance.App.csproj" />
+  <Project Path="tests/SysGlance.Core.Tests/SysGlance.Core.Tests.csproj" />
+</Solution>
